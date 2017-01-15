@@ -62,3 +62,24 @@ Then using `nano` or `vim` I edit the scratch directory and output directory to 
 This will vary by setup.  You should have built the binaries using `make`.
 
 The executable for the parallel voxelization algorithm is `mpi_voxels`.  This can be invoked via srun or sbatch, and it needs the configuration file you created as a command line argument.
+
+## Combining the results
+
+Once finished, the results will be a series of `.sparsevox` files in the output directory.  You will probably want to combine these into a single file, which can be done through the use of the `combine_output.py` script.  This will create a single `combined.sparsevox` file in the output directory.
+
+    $ python3 canopy_vox/tools/combine_output.py configs/herty.json 
+    processing /home/mattj23/data/herty_output/worker3.sparsevox
+    processing /home/mattj23/data/herty_output/worker2.sparsevox
+    processing /home/mattj23/data/herty_output/worker1.sparsevox
+    processing /home/mattj23/data/herty_output/worker0.sparsevox
+    processing /home/mattj23/data/herty_output/worker7.sparsevox
+    processing /home/mattj23/data/herty_output/worker11.sparsevox
+    processing /home/mattj23/data/herty_output/worker6.sparsevox
+    processing /home/mattj23/data/herty_output/worker10.sparsevox
+    processing /home/mattj23/data/herty_output/worker13.sparsevox
+    processing /home/mattj23/data/herty_output/worker5.sparsevox
+    processing /home/mattj23/data/herty_output/worker12.sparsevox
+    processing /home/mattj23/data/herty_output/worker4.sparsevox
+    processing /home/mattj23/data/herty_output/worker8.sparsevox
+    processing /home/mattj23/data/herty_output/worker9.sparsevox
+    done processing, all data written to combined.sparsevox
