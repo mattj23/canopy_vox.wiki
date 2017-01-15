@@ -26,4 +26,77 @@ I'll create one in `~/scratch`, and I will use it for all of my runs from here o
 
 ## Create configuration file
 
-We need a scra
+Using the included python config.py tool we can generate a configuration json file from an existing one in order to avoid filling out all of the `input_files` manually.  My `canopy_vox` git repository exists in `~/work/canopy_vox`.  I can generate an input file from the sample `parallel_config.json`.
+
+First I'll copy the sample configuration file out of the directory and call it `template.json', for I will base all of my configurations on this file from here on out.
+
+    $ cp canopy_vox/sample_data/parallel_config.json template.json
+
+Next I'll edit `template.json` to include the parameters I want.  This is most easily done through `vim` or `nano`, or whatever command line text editor is available on your system.
+
+    // This is a configuration file for the program, which negates the need for
+    // any interactive interface or complex command line argument.  Simply
+    // specify the configuration file as the first command line argument and
+    // the program will do the rest.
+    {
+        "input_files": ["sample_data/AkinsStation1c.asc"],
+        "thinning_distance": 0.013,
+        "scratch_directory": "~/scratch/voxel_scratch",
+        "binning_distance": 5,
+        "voxel_distance": 0.1
+    }
+
+Distances in the file are in meters, so the `voxel_distance` above corresponds with a 10cm voxel size, and the `binning_distance`, which corresponds to the size of the cubic spatial partitioning, is 5m.  
+
+The `thinning_distance` is the minimum distance that points are allowed to be away from each other when the  various scans are combined.  This should be set to about the smallest distance between points in a single scan.  In the sample configuration file this is 1.3mm.  
+
+Pay no attention to the `input_files` field, this will be generated using the configuration tool.
+
+To create the final configuration file, I use the `config.py` script in the `tools` directory.  This script takes a template configuration file and a directory full of `*.pts` files and prints a configuration for that input set to the screen.  When you've checked that the output makes sense you can direct it to a file.
+
+    $ python3 canopy_vox/tools/config.py template.json ~/data/herty_points/
+
+Produces the output: 
+
+    {
+        "thinning_distance": 0.013,
+        "scratch_directory": "~/scratch/voxel_scratch",
+        "input_files": [
+            "/home/mattj23/data/herty_points/HertyStation4.pts",
+            "/home/mattj23/data/herty_points/HertyStation3.pts",
+            "/home/mattj23/data/herty_points/HertyStation2.pts",
+            "/home/mattj23/data/herty_points/HertyStation5.pts",
+            "/home/mattj23/data/herty_points/HertyStation1.pts",
+            "/home/mattj23/data/herty_points/HertyStation8.pts",
+            "/home/mattj23/data/herty_points/HertyStation9.pts",
+            "/home/mattj23/data/herty_points/HertyStation7.pts"
+        ],
+        "binning_distance": 5,
+        "voxel_distance": 0.1
+    }
+
+I am satisfied from this so I direct it to a file named `herty.json`.  (If you don't know, pressing the up arrow key at a terminal will cycle through commands from your history, saving you from retyping them.  Judicious use of tab completion and the history make using the shell considerably easier).
+
+    $ python3 canopy_vox/tools/config.py template.json ~/data/herty_points/ > herty.json 
+
+
+## Running the program
+
+This will vary by system, so you will most likely need to be in contact with the system administrator to figure out how best to run an MPI job on your system. 
+
+On the Georgia Southern cluster it's done through `srun` or `sbatch`.  The actual executable is `mpi_voxels` and the necessary command line argument is the configuration file. 
+
+Here's how I would run it on `srun` on the GSU cluster:
+
+    $ screen
+    $ srun --mpi=pmi2 -n20 canopy_vox/bin/mpi_voxels herty.json
+
+## Capturing output
+
+When the MPI program is finished, it will leave a file named `combined_results.sparsevox` in the directory it was run from.  The scratch directory should be clean and the input files untouched.
+
+It's best to rename and compress this file before transferring it back to your local machine using `scp`.
+
+    $ mv combined_results.sparsevox herty.sparsevox
+    $ gzip herty.sparsevox
+
