@@ -41,7 +41,7 @@ Next I'll edit `template.json` to include the parameters I want.  This is most e
     {
         "input_files": ["sample_data/AkinsStation1c.asc"],
         "thinning_distance": 0.013,
-        "scratch_directory": "~/scratch/voxel_scratch",
+        "scratch_directory": "/home/mattj23/scratch/voxel_scratch",
         "binning_distance": 5,
         "voxel_distance": 0.1
     }
@@ -60,7 +60,7 @@ Produces the output:
 
     {
         "thinning_distance": 0.013,
-        "scratch_directory": "~/scratch/voxel_scratch",
+        "scratch_directory": "/home/mattj23/scratch/voxel_scratch",
         "input_files": [
             "/home/mattj23/data/herty_points/HertyStation4.pts",
             "/home/mattj23/data/herty_points/HertyStation3.pts",
